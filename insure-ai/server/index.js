@@ -15,7 +15,10 @@ app.use(cors());
 app.use(express.json());
 
 // Routes
+const availabilityRoutes = require('./routes/availability');
+
 app.use('/api/auth', authRoutes);
+app.use('/api/availability', availabilityRoutes);
 
 // Basic Route
 app.get('/', (req, res) => {
@@ -26,6 +29,7 @@ app.get('/', (req, res) => {
 async function startServer() {
     try {
         await db.initialize();
+
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
         });

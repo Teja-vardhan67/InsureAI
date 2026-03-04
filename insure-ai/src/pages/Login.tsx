@@ -133,7 +133,7 @@ export const Login: React.FC = () => {
                                 <input type="checkbox" className="rounded border-slate-300 text-accent focus:ring-accent" />
                                 <span className="text-slate-600">Remember me</span>
                             </label>
-                            <a href="#" className="text-accent hover:text-accent-hover font-medium">Forgot password?</a>
+                            <Link to="/forgot-password" className="text-accent hover:text-accent-hover font-medium">Forgot password?</Link>
                         </div>
 
                         <button

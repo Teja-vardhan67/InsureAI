@@ -7,6 +7,10 @@ BEGIN
     password_hash VARCHAR2(255) NOT NULL,
     role VARCHAR2(20) CHECK (role IN (''Customer'', ''Agent'', ''Admin'')),
     details VARCHAR2(4000),
+    is_verified NUMBER DEFAULT 0,
+    verification_token VARCHAR2(255),
+    reset_token VARCHAR2(255),
+    reset_token_expiry TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   )';
 EXCEPTION

@@ -15,6 +15,7 @@ export const Register: React.FC = () => {
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [role, setRole] = useState<'Customer' | 'Agent' | 'Admin'>('Customer');
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -31,7 +32,7 @@ export const Register: React.FC = () => {
             name: formData.name,
             email: formData.email,
             password: formData.password,
-            role: 'Customer', // Default role for public registration
+            role: role,
             details: JSON.stringify({
                 age: formData.age,
                 policy: formData.policy,
@@ -78,6 +79,22 @@ export const Register: React.FC = () => {
                             <p>{error}</p>
                         </div>
                     )}
+
+                    <div className="flex p-1 bg-slate-100 rounded-xl mb-8">
+                        {(['Customer', 'Agent', 'Admin'] as const).map((r) => (
+                            <button
+                                key={r}
+                                type="button"
+                                onClick={() => setRole(r)}
+                                className={`flex-1 py-2 text-sm font-medium rounded-lg capitalize transition-all ${role === r
+                                    ? 'bg-white text-primary shadow-sm'
+                                    : 'text-slate-500 hover:text-slate-700'
+                                    }`}
+                            >
+                                {r}
+                            </button>
+                        ))}
+                    </div>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="grid md:grid-cols-2 gap-6">

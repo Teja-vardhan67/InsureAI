@@ -4,8 +4,13 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
+import { VerifyEmail } from './pages/VerifyEmail';
+import { ForgotPassword } from './pages/ForgotPassword';
+import { ResetPassword } from './pages/ResetPassword';
 import { Register } from './pages/Register';
 import { Contact } from './pages/Contact';
+
+// Protected Routes
 import { AgentDashboard } from './pages/dashboard/AgentDashboard';
 import { AdminDashboard } from './pages/dashboard/AdminDashboard';
 import { AppointmentBooking } from './pages/AppointmentBooking';
@@ -31,6 +36,9 @@ function App() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/verify" element={<VerifyEmail />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
               {/* Protected Routes */}
               <Route path="/dashboard" element={<CustomerDashboard />} />
