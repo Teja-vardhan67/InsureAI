@@ -37,17 +37,13 @@ async function close() {
 async function execute(sql, binds = [], options = {}) {
     let connection;
     try {
-        // Get a connection from the pool
         connection = await oracledb.getConnection();
 
-        // Ensure autoCommit is enabled for INSERT/UPDATE/DELETE
-        if (options.autoCommit === undefined) {
-            options.autoCommit = true;
-        }
+        // Always set autoCommit to true so INSERT/UPDATE are saved immediately
+        const defaultOptions = { autoCommit: true, outFormat: oracledb.OUT_FORMAT_OBJECT };
+        const finalOptions = { ...defaultOptions, ...options };
 
-        // console.log('Executing:', sql); // Uncomment for debugging
-
-        const result = await connection.execute(sql, binds, options);
+        const result = await connection.execute(sql, binds, finalOptions);
         return result;
     } catch (err) {
         console.error('Execute Error:', err);
@@ -57,7 +53,7 @@ async function execute(sql, binds = [], options = {}) {
             try {
                 await connection.close();
             } catch (err) {
-                console.error(err);
+                console.error('Error closing connection:', err);
             }
         }
     }

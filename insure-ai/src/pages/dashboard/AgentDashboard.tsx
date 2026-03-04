@@ -9,9 +9,19 @@ interface TimeSlot {
     isAvailable: boolean;
 }
 
+interface Appointment {
+    id: number;
+    date: string;
+    status: string;
+    reason: string;
+    customerName: string;
+    customerEmail: string;
+}
+
 export const AgentDashboard: React.FC = () => {
     const { user } = useAuth();
     const [slots, setSlots] = useState<TimeSlot[]>([]);
+    const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [status, setStatus] = useState<'idle' | 'loading' | 'saving' | 'error' | 'success'>('loading');
     const [message, setMessage] = useState('');
     const [showAddModal, setShowAddModal] = useState(false);
@@ -26,8 +36,19 @@ export const AgentDashboard: React.FC = () => {
     useEffect(() => {
         if (user?.id) {
             fetchAvailability();
+            fetchAppointments();
         }
     }, [user?.id]);
+
+    const fetchAppointments = async () => {
+        try {
+            const res = await fetch(`/api/appointments/agent/${user?.id}`);
+            const data = await res.json();
+            if (res.ok) setAppointments(data.appointments || []);
+        } catch (err) {
+            console.error('Failed to fetch appointments:', err);
+        }
+    };
 
     const fetchAvailability = async () => {
         try {
@@ -86,6 +107,22 @@ export const AgentDashboard: React.FC = () => {
         const newSlots = [...slots];
         newSlots.splice(index, 1);
         setSlots(newSlots);
+    };
+
+    const handleUpdateStatus = async (id: number, newStatus: string) => {
+        try {
+            const res = await fetch(`/api/appointments/${id}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatus })
+            });
+            if (res.ok) {
+                // Refresh list
+                fetchAppointments();
+            }
+        } catch (err) {
+            console.error('Error updating status:', err);
+        }
     };
 
     if (status === 'loading') {
@@ -176,10 +213,67 @@ export const AgentDashboard: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Right Col: Stats */}
+                    {/* Right Col: Stats & Appointments */}
                     <div className="space-y-6">
-                        <StatCard title="Active Slots" value={slots.length.toString()} icon={<Calendar className="text-accent" />} />
-                        <StatCard title="Total Appointments" value="0" icon={<Clock className="text-orange-500" />} />
+                        <div className="grid grid-cols-2 gap-4">
+                            <StatCard title="Active Slots" value={slots.length.toString()} icon={<Calendar className="text-accent w-5 h-5" />} />
+                            <StatCard title="Total Appts" value={appointments.length.toString()} icon={<Clock className="text-orange-500 w-5 h-5" />} />
+                        </div>
+
+                        <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                            <div className="p-6 border-b border-slate-100">
+                                <h2 className="text-lg font-bold text-slate-900">Upcoming Appointments</h2>
+                            </div>
+
+                            {appointments.length === 0 ? (
+                                <div className="p-8 text-center text-slate-500 text-sm">
+                                    No appointments scheduled yet.
+                                </div>
+                            ) : (
+                                <div className="divide-y divide-slate-100 max-h-[500px] overflow-y-auto">
+                                    {appointments.map((appt) => (
+                                        <div key={appt.id} className="p-5 hover:bg-slate-50 transition-colors">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <div>
+                                                    <h3 className="font-semibold text-slate-900">{appt.customerName}</h3>
+                                                    <p className="text-sm text-slate-500">{appt.customerEmail}</p>
+                                                    <p className="text-xs text-slate-400 mt-1">{new Date(appt.date).toLocaleString()}</p>
+                                                </div>
+                                                <span className={`px-2 py-1 text-xs font-medium rounded-full ${appt.status === 'Confirmed' ? 'bg-green-100 text-green-700' :
+                                                    appt.status === 'Cancelled' ? 'bg-red-100 text-red-700' :
+                                                        'bg-amber-100 text-amber-700'
+                                                    }`}>
+                                                    {appt.status}
+                                                </span>
+                                            </div>
+
+                                            {appt.reason && (
+                                                <p className="text-sm text-slate-600 mt-2 bg-slate-50 p-2 rounded border border-slate-100">
+                                                    "{appt.reason}"
+                                                </p>
+                                            )}
+
+                                            {appt.status === 'Pending' && (
+                                                <div className="flex gap-2 mt-4">
+                                                    <button
+                                                        onClick={() => handleUpdateStatus(appt.id, 'Confirmed')}
+                                                        className="flex-1 py-1.5 bg-accent text-white rounded text-sm font-medium hover:bg-accent/90"
+                                                    >
+                                                        Accept
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleUpdateStatus(appt.id, 'Cancelled')}
+                                                        className="flex-1 py-1.5 bg-slate-100 text-slate-700 rounded text-sm font-medium hover:bg-slate-200"
+                                                    >
+                                                        Decline
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
 

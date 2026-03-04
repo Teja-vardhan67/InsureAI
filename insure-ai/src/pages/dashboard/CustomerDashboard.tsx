@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 export const CustomerDashboard: React.FC = () => {
@@ -24,7 +25,7 @@ export const CustomerDashboard: React.FC = () => {
                     <div className="p-6 bg-slate-50 rounded-xl border border-slate-100">
                         <h3 className="font-semibold text-lg mb-2">Upcoming Appointments</h3>
                         <p className="text-sm text-slate-500">No appointments scheduled.</p>
-                        <button className="mt-4 text-accent font-medium text-sm hover:underline">Book an Appointment</button>
+                        <Link to="/book-appointment" className="mt-4 inline-block text-accent font-medium text-sm hover:underline">Book an Appointment</Link>
                     </div>
 
                     <div className="p-6 bg-slate-50 rounded-xl border border-slate-100">
