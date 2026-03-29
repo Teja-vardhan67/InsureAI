@@ -109,3 +109,77 @@ BEGIN
   SELECT availability_seq.NEXTVAL INTO :new.id FROM dual;
 END;
 /
+
+-- CustomerProfile Table
+BEGIN
+  EXECUTE IMMEDIATE 'CREATE TABLE CustomerProfile (
+    id NUMBER PRIMARY KEY,
+    customer_id NUMBER NOT NULL UNIQUE,
+    dob DATE,
+    blood_group VARCHAR2(10),
+    medical_history VARCHAR2(4000),
+    address VARCHAR2(500),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_customer_profile FOREIGN KEY (customer_id) REFERENCES Users(id)
+  )';
+EXCEPTION
+  WHEN OTHERS THEN
+    IF SQLCODE != -955 THEN RAISE; END IF;
+END;
+/
+
+-- CustomerProfile Sequence
+BEGIN
+  EXECUTE IMMEDIATE 'CREATE SEQUENCE profile_seq START WITH 1 INCREMENT BY 1';
+EXCEPTION
+  WHEN OTHERS THEN
+    IF SQLCODE != -955 THEN RAISE; END IF;
+END;
+/
+
+-- CustomerProfile Trigger
+CREATE OR REPLACE TRIGGER profile_bir
+BEFORE INSERT ON CustomerProfile
+FOR EACH ROW
+WHEN (new.id IS NULL)
+BEGIN
+  SELECT profile_seq.NEXTVAL INTO :new.id FROM dual;
+END;
+/
+
+-- PlanInformation Table
+BEGIN
+  EXECUTE IMMEDIATE 'CREATE TABLE PlanInformation (
+    id NUMBER PRIMARY KEY,
+    customer_id NUMBER NOT NULL,
+    plan_name VARCHAR2(100) NOT NULL,
+    policy_number VARCHAR2(50) NOT NULL UNIQUE,
+    coverage_amount NUMBER,
+    status VARCHAR2(20) DEFAULT ''Active'',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_customer_plan FOREIGN KEY (customer_id) REFERENCES Users(id)
+  )';
+EXCEPTION
+  WHEN OTHERS THEN
+    IF SQLCODE != -955 THEN RAISE; END IF;
+END;
+/
+
+-- PlanInformation Sequence
+BEGIN
+  EXECUTE IMMEDIATE 'CREATE SEQUENCE plan_seq START WITH 1 INCREMENT BY 1';
+EXCEPTION
+  WHEN OTHERS THEN
+    IF SQLCODE != -955 THEN RAISE; END IF;
+END;
+/
+
+-- PlanInformation Trigger
+CREATE OR REPLACE TRIGGER plan_bir
+BEFORE INSERT ON PlanInformation
+FOR EACH ROW
+WHEN (new.id IS NULL)
+BEGIN
+  SELECT plan_seq.NEXTVAL INTO :new.id FROM dual;
+END;
+/
